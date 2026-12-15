@@ -154,16 +154,9 @@
   }
   @media (prefers-reduced-motion: reduce) { .preview-mode-btn,.photo-thumb { transition-duration: .01ms; } }
 
-  .js-notice { margin: 0 0 16px; padding: 14px 16px; border-radius: 14px; background: #fff3cd; color: #3a2f00; border: 1px solid #e0c060; font-size: 14px; line-height: 1.45; }
-  .js-notice b { display: block; margin-bottom: 4px; font-size: 15px; }
-
 </style>
 </head>
 <body>
-<div class="js-notice" id="jsNotice">
-  <b>Калькулятор не запустился</b>
-  На iPhone предпросмотр файлов (Quick Look, а также встроенный просмотр в мессенджерах) не выполняет скрипты, поэтому кнопки, фото и расчёт цены не работают. Откройте этот файл в приложении, которое запускает HTML, например Documents by Readdle, или откройте онлайн-версию в Safari.
-</div>
 <div class="calc-container">
 
   <div class="tabs" id="categoryTabs" aria-label="Категория изделия">
@@ -253,9 +246,6 @@
 </div>
 
 <script>
-  var jsNotice = document.getElementById('jsNotice');
-  if (jsNotice) jsNotice.style.display = 'none';
-
   /* ============================================================
      ИНИЦИАЛИЗАЦИЯ: подключение к MAX
      ============================================================ */
