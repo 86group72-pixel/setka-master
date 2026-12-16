@@ -918,14 +918,17 @@
     }
   }
 
+  let phoneTouched = false;
+
   function getPhoneError() {
-    return /^\+7\d{10}$/.test($('contactPhone').value.trim()) ? '' : 'Введите номер телефона: +7 и 10 цифр.';
+    return /^\+7\d{10}$/.test($('contactPhone').value.trim()) ? '' : 'Ошибка: номер телефона введён неверно.';
   }
 
-  function refreshPhoneValidation() {
+  function refreshPhoneValidation(showError = phoneTouched) {
     const phoneError = getPhoneError();
-    $('phoneError').textContent = phoneError;
-    $('phoneError').classList.toggle('visible', Boolean(phoneError));
+    const visible = Boolean(showError && phoneError);
+    $('phoneError').textContent = visible ? phoneError : '';
+    $('phoneError').classList.toggle('visible', visible);
     $('sendOrderBtn').disabled = Boolean(getValidationError()) || Boolean(phoneError);
   }
 
@@ -947,7 +950,7 @@
     refreshPhoneValidation();
   }
 
-  $('contactPhone').addEventListener('input', formatPhoneInput);
+  $('contactPhone').addEventListener('input', () => { phoneTouched = true; formatPhoneInput(); });
   $('contactPhone').addEventListener('focus', () => {
     if (!$('contactPhone').value) $('contactPhone').value = '+7';
   });
@@ -957,7 +960,8 @@
     if (validationError) { showAlert(validationError); return; }
     $('orderPanel').classList.add('visible');
     prefillContact();
-    refreshPhoneValidation();
+    phoneTouched = false;
+    refreshPhoneValidation(false);
     haptic();
     try { if (app && app.BackButton) app.BackButton.show(); } catch (e) {}
     $('orderPanel').scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -993,7 +997,7 @@
     const validationError = getValidationError();
     if (validationError) { showAlert(validationError); return; }
     const phoneError = getPhoneError();
-    if (phoneError) { showAlert(phoneError); refreshPhoneValidation(); return; }
+    if (phoneError) { showAlert(phoneError); phoneTouched = true; refreshPhoneValidation(true); return; }
     haptic();
     const btn = $('sendOrderBtn');
     const contact = { name: $('contactName').value.trim(), phone: $('contactPhone').value.trim() };
