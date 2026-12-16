@@ -939,7 +939,7 @@
 
   function buildChatMessage(contact, user) {
     const cfg = categories[state.cat];
-    const platformName = platform === 'max' ? 'MAX' : 'Сайт';
+    const platformName = platform === 'max' ? 'MAX' : 'Telegram';
     const lines = ['🆕 Новая заявка — Плиссе', '', buildSummaryLines(), ''];
     lines.push(`Клиент: ${contact.name || '—'}`);
     lines.push(`Телефон: ${contact.phone || '—'}`);
