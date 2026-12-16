@@ -236,7 +236,8 @@
     <div class="order-summary" id="orderSummary"></div>
     <div class="contact-fields">
       <input type="text" id="contactName" placeholder="Ваше имя" autocomplete="name">
-      <input type="tel" id="contactPhone" placeholder="Телефон для связи" autocomplete="tel">
+      <input type="tel" id="contactPhone" placeholder="+7XXXXXXXXXX" autocomplete="tel" value="+7" inputmode="tel">
+      <div id="phoneError" class="validation-error" role="alert" aria-live="polite"></div>
     </div>
     <div style="display:flex; gap:10px;">
       <button type="button" class="btn-secondary" id="sendOrderBtn">Отправить заявку</button>
@@ -834,7 +835,7 @@
     $('validationError').textContent=validationError;
     $('validationError').classList.toggle('visible', Boolean(validationError));
     $('orderBtn').disabled=Boolean(validationError);
-    $('sendOrderBtn').disabled=Boolean(validationError);
+    refreshPhoneValidation();
     $('areaInfo').textContent=`Площадь: ${areaFormatted} м² · Профиль: ${state.profileColor}`;
     $('previewTitle').textContent = categories[state.cat].title;
     renderStateButtons();
@@ -917,11 +918,46 @@
     }
   }
 
+  function getPhoneError() {
+    return /^\+7\d{10}$/.test($('contactPhone').value.trim()) ? '' : 'Введите номер телефона: +7 и 10 цифр.';
+  }
+
+  function refreshPhoneValidation() {
+    const phoneError = getPhoneError();
+    $('phoneError').textContent = phoneError;
+    $('phoneError').classList.toggle('visible', Boolean(phoneError));
+    $('sendOrderBtn').disabled = Boolean(getValidationError()) || Boolean(phoneError);
+  }
+
+  function formatPhoneInput() {
+    const input = $('contactPhone');
+    const raw = input.value;
+    let digits;
+    if (raw.startsWith('+7')) {
+      digits = raw.slice(2).replace(/\D/g, '');
+    } else {
+      digits = raw.replace(/\D/g, '');
+      if (digits.startsWith('7') || digits.startsWith('8')) digits = digits.slice(1);
+    }
+    if (digits.length > 10) {
+      if (digits.startsWith('7') || digits.startsWith('8')) digits = digits.slice(1);
+    }
+    digits = digits.slice(0, 10);
+    input.value = '+7' + digits;
+    refreshPhoneValidation();
+  }
+
+  $('contactPhone').addEventListener('input', formatPhoneInput);
+  $('contactPhone').addEventListener('focus', () => {
+    if (!$('contactPhone').value) $('contactPhone').value = '+7';
+  });
+
   $('orderBtn').addEventListener('click', () => {
     const validationError = getValidationError();
     if (validationError) { showAlert(validationError); return; }
     $('orderPanel').classList.add('visible');
     prefillContact();
+    refreshPhoneValidation();
     haptic();
     try { if (app && app.BackButton) app.BackButton.show(); } catch (e) {}
     $('orderPanel').scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -956,16 +992,12 @@
   $('sendOrderBtn').addEventListener('click', async () => {
     const validationError = getValidationError();
     if (validationError) { showAlert(validationError); return; }
+    const phoneError = getPhoneError();
+    if (phoneError) { showAlert(phoneError); refreshPhoneValidation(); return; }
     haptic();
     const btn = $('sendOrderBtn');
     const contact = { name: $('contactName').value.trim(), phone: $('contactPhone').value.trim() };
     const user = getUser();
-
-    // Без способа связи заявка бесполезна: просим телефон, если нет и профиля с ником
-    if (!contact.phone && !(user && user.username)) {
-      showAlert('Укажите телефон для связи, чтобы мы могли вам перезвонить.');
-      return;
-    }
 
     const cfg = categories[state.cat];
     const payload = {
