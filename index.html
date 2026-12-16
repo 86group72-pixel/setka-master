@@ -712,6 +712,13 @@
   }
 
   function getValidationError() {
+    const {wMin,wMax,hMin,hMax} = getBounds();
+    if (!Number.isFinite(state.width) || !Number.isFinite(state.height) || state.width <= 0 || state.height <= 0) {
+      return `Введите размер в мм: ширина ${wMin}–${wMax}, высота ${hMin}–${hMax}.`;
+    }
+    if (state.width < wMin || state.width > wMax || state.height < hMin || state.height > hMax) {
+      return `Недопустимый размер. Для этого варианта: ширина ${wMin}–${wMax} мм, высота ${hMin}–${hMax} мм.`;
+    }
     const area = (state.width / 1000) * (state.height / 1000);
     if (state.cat === 'partition' && state.optIndex === 0 && area > 7) {
       return 'Одностворчатая перегородка: максимальная площадь — 7 м². Уменьшите ширину или высоту.';
@@ -727,10 +734,22 @@
     $('heightInput').min = hMin; $('heightInput').max = hMax;
     $('widthHint').textContent = `(${wMin}–${wMax} мм)`;
     $('heightHint').textContent = `(${hMin}–${hMax} мм)`;
-    state.width = Math.max(wMin, Math.min(wMax, state.width));
-    state.height = Math.max(hMin, Math.min(hMax, state.height));
+    const clamp = (v, min, max, fallback) => {
+      const x = Number.isFinite(v) && v > 0 ? v : fallback;
+      return Math.max(min, Math.min(max, x));
+    };
+    state.width = clamp(state.width, wMin, wMax, 1000);
+    state.height = clamp(state.height, hMin, hMax, 1500);
     $('widthRange').value = state.width; $('widthInput').value = state.width;
     $('heightRange').value = state.height; $('heightInput').value = state.height;
+  }
+
+  function syncRangesOnly() {
+    const {wMin,wMax,hMin,hMax} = getBounds();
+    const w = Number.isFinite(state.width) && state.width > 0 ? Math.max(wMin, Math.min(wMax, state.width)) : wMin;
+    const h = Number.isFinite(state.height) && state.height > 0 ? Math.max(hMin, Math.min(hMax, state.height)) : hMin;
+    $('widthRange').value = w;
+    $('heightRange').value = h;
   }
 
   function renderColors() {
@@ -788,7 +807,9 @@
 
   function buildSummaryLines() {
     const cfg=categories[state.cat];
-    const lines=[`Изделие: ${cfg.title}`, `Размеры: ${state.width} × ${state.height} мм`];
+    const wText = Number.isFinite(state.width) && state.width > 0 ? state.width : '—';
+    const hText = Number.isFinite(state.height) && state.height > 0 ? state.height : '—';
+    const lines=[`Изделие: ${cfg.title}`, `Размеры: ${wText} × ${hText} мм`];
     if(state.cat==='mosquito' || state.cat==='mesh') lines.push(`Полотно: ${cfg.materials[state.matIndex].name}`);
     if(state.cat==='curtain' || state.cat==='partition') lines.push(`Цвет ткани: ${state.fabricColor}`);
     if(state.cat==='partition' || state.cat==='mesh') {
@@ -802,11 +823,12 @@
   }
 
   function calculate() {
-    const rawArea=(state.width/1000)*(state.height/1000);
-    const areaFormatted=rawArea.toFixed(2);
+    const validDims = Number.isFinite(state.width) && Number.isFinite(state.height) && state.width > 0 && state.height > 0;
+    const rawArea = validDims ? (state.width/1000)*(state.height/1000) : NaN;
+    const areaFormatted = validDims ? rawArea.toFixed(2) : '—';
     const validationError = getValidationError();
-    const total=Math.max(0,Math.round(getCalculatedPrice()));
-    const totalFormatted=total.toLocaleString('ru-RU')+' ₽';
+    const total = validDims ? Math.max(0, Math.round(getCalculatedPrice())) : 0;
+    const totalFormatted = validDims ? total.toLocaleString('ru-RU')+' ₽' : '—';
     $('totalPrice').textContent=validationError ? '—' : totalFormatted;
     $('validationError').textContent=validationError;
     $('validationError').classList.toggle('visible', Boolean(validationError));
@@ -816,7 +838,7 @@
     $('previewTitle').textContent = categories[state.cat].title;
     renderStateButtons();
     $('orderSummary').textContent=buildSummaryLines();
-    renderSVG();
+    if (validDims) renderSVG();
   }
 
   function applyCategory(catKey) {
@@ -856,13 +878,19 @@
 
   $('widthRange').addEventListener('input', e => { state.width = Number(e.target.value); updateDimensions(); calculate(); });
   $('widthInput').addEventListener('input', e => {
-    const val = Number(e.target.value);
-    if (!isNaN(val)) { state.width = val; updateDimensions(); calculate(); }
+    const raw = e.target.value.trim();
+    const val = raw === '' ? NaN : Number(raw);
+    state.width = Number.isFinite(val) && val > 0 ? val : NaN;
+    syncRangesOnly();
+    calculate();
   });
   $('heightRange').addEventListener('input', e => { state.height = Number(e.target.value); updateDimensions(); calculate(); });
   $('heightInput').addEventListener('input', e => {
-    const val = Number(e.target.value);
-    if (!isNaN(val)) { state.height = val; updateDimensions(); calculate(); }
+    const raw = e.target.value.trim();
+    const val = raw === '' ? NaN : Number(raw);
+    state.height = Number.isFinite(val) && val > 0 ? val : NaN;
+    syncRangesOnly();
+    calculate();
   });
 
   $('profileColors').addEventListener('click', e => {
