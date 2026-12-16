@@ -249,7 +249,8 @@
   /* ============================================================
      ИНИЦИАЛИЗАЦИЯ: подключение к MAX
      ============================================================ */
-  const app = window.WebApp || null;
+  const rawApp = window.WebApp || null;
+  const app = (rawApp && (rawApp.initData || rawApp.platform || (rawApp.initDataUnsafe && rawApp.initDataUnsafe.user))) ? rawApp : null;
   const platform = app ? 'max' : 'web';
 
   if (app) {
