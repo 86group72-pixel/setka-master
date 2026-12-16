@@ -7,6 +7,8 @@
 
 <!-- MAX Bridge -->
 <script src="https://st.max.ru/js/max-web-app.js"></script>
+<!-- Telegram Mini App Bridge -->
+<script src="telegram-web-app.js"></script>
 
 <style>
   :root {
@@ -253,6 +255,9 @@
   const rawApp = window.WebApp || null;
   const app = (rawApp && (rawApp.initData || rawApp.platform || (rawApp.initDataUnsafe && rawApp.initDataUnsafe.user))) ? rawApp : null;
   const platform = app ? 'max' : 'web';
+  const tgWebApp = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+  const tgUser = (tgWebApp && tgWebApp.initDataUnsafe && tgWebApp.initDataUnsafe.user) ? tgWebApp.initDataUnsafe.user : null;
+  const isTelegramApp = !!(tgWebApp && (tgUser || tgWebApp.initData));
 
   if (app) {
     try { app.ready(); } catch (e) {}
@@ -271,17 +276,33 @@
     } catch (e) {}
   }
 
+  if (isTelegramApp) {
+    try { tgWebApp.ready(); } catch (e) {}
+    try { tgWebApp.expand(); } catch (e) {}
+    try {
+      if (tgWebApp.BackButton) {
+        tgWebApp.BackButton.onClick(() => {
+          document.getElementById('orderPanel').classList.remove('visible');
+          tgWebApp.BackButton.hide();
+        });
+      }
+    } catch (e) {}
+  }
+
   function showAlert(text) {
     alert(text);
   }
 
   function haptic() {
     try { if (app && app.HapticFeedback && app.HapticFeedback.impactOccurred) app.HapticFeedback.impactOccurred('light'); } catch (e) {}
+    try { if (isTelegramApp && tgWebApp.HapticFeedback && tgWebApp.HapticFeedback.impactOccurred) tgWebApp.HapticFeedback.impactOccurred('light'); } catch (e) {}
   }
 
   function getUser() {
     try {
-      const u = (app && app.initDataUnsafe) ? app.initDataUnsafe.user : null;
+      const u = (app && app.initDataUnsafe && app.initDataUnsafe.user)
+        ? app.initDataUnsafe.user
+        : (tgWebApp && tgWebApp.initDataUnsafe && tgWebApp.initDataUnsafe.user ? tgWebApp.initDataUnsafe.user : null);
       if (!u) return null;
       return {
         id: (u.id === null || u.id === undefined) ? null : u.id,
