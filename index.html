@@ -790,7 +790,6 @@
     const cfg=categories[state.cat];
     const lines=[`Изделие: ${cfg.title}`, `Размеры: ${state.width} × ${state.height} мм`];
     if(state.cat==='mosquito' || state.cat==='mesh') lines.push(`Полотно: ${cfg.materials[state.matIndex].name}`);
-    lines.push(`Положение: ${state.cat === 'mosquito' ? (state.state === 'installed' ? 'установлена' : 'снята') : (state.state === 'closed' ? 'закрыто' : state.state === 'half' ? 'приоткрыто' : 'открыто')}`);
     if(state.cat==='curtain' || state.cat==='partition') lines.push(`Цвет ткани: ${state.fabricColor}`);
     if(state.cat==='partition' || state.cat==='mesh') {
       lines.push(`Створки: ${cfg.options[state.optIndex].name}`);
