@@ -9,6 +9,8 @@
 <script src="https://st.max.ru/js/max-web-app.js"></script>
 <!-- Telegram Mini App Bridge -->
 <script src="telegram-web-app.js"></script>
+<!-- Прайс-книга (данные цен) -->
+<script src="pricebook-data.js"></script>
 
 <style>
   :root {
@@ -319,7 +321,7 @@
   const categories = {
     mosquito: { title:'Сетка', wMin:100,wMax:2500,hMin:100,hMax:2800, matLabel:'Тип полотна', materials:[{name:'Стандарт',mult:1,extra:0},{name:'Антимошка',mult:1,extra:500},{name:'Антимошка Premium',mult:1,extra:1000},{name:'Антипыль',mult:1,extra:2000}], optLabel:'', options:[{name:'Рамочная',extra:0,wMin:100,wMax:2500,hMin:100,hMax:2800}], profileLabel:'Цвет профиля' },
     mesh: { title:'Сетка Плиссе', wMin:250,wMax:6000,hMin:250,hMax:3500, matLabel:'Тип полотна', materials:[{name:'Стандарт',mult:1},{name:'Евро',mult:1},{name:'Антипыль',mult:1}], optLabel:'Количество створок', options:[{name:'Одностворчатая',extra:0,wMin:250,wMax:2700,hMin:250,hMax:3500,rangeText:'Ширина: 250–2700 мм'},{name:'Двухстворчатая',extra:0,wMin:250,wMax:6000,hMin:250,hMax:3500,rangeText:'Ширина: 250–6000 мм'}], profileLabel:'Цвет профиля' },
-    curtain: { title:'Жалюзи Плиссе', wMin:200,wMax:1800,hMin:200,hMax:2500, matLabel:'Тип полотна', materials:[{name:'Полупрозрачный 50%',mult:1,wMax:1800},{name:'Блэкаут',mult:1,wMax:1200}], optLabel:'', options:[], profileLabel:'Цвет профиля' },
+    curtain: { title:'Жалюзи Плиссе', wMin:200,wMax:1800,hMin:200,hMax:2500, matLabel:'Тип полотна', materials:[{name:'Полупрозрачный 50%',mult:1,wMax:1800,hMax:1800},{name:'Блэкаут',mult:1,wMax:1200,hMax:2500}], optLabel:'', options:[], profileLabel:'Цвет профиля' },
     partition: { title:'Перегородка Плиссе', wMin:250,wMax:2700,hMin:250,hMax:3000, matLabel:'Цвет ткани', materials:[{name:'Белый',mult:1},{name:'Песочный',mult:1},{name:'Светло-серый',mult:1},{name:'Тёмно-серый',mult:1},{name:'Синий',mult:1}], optLabel:'Количество створок', options:[{name:'Одностворчатая',extra:0,wMin:250,wMax:2700,hMin:250,hMax:3000,rangeText:'Ширина: 250–2700 мм'},{name:'Двухстворчатая',extra:0,wMin:200,wMax:6000,hMin:200,hMax:3000,rangeText:'Ширина: 200–6000 мм'}], profileLabel:'Цвет профиля' },
     mansard: { title:'Мансарда', wMin:100,wMax:1200,hMin:100,hMax:2600, matLabel:'Вариант мансардной системы', materials:[{name:'Жалюзи Плиссе',mult:1, key:'blind'},{name:'Москитная сетка',mult:1, key:'mesh'},{name:'Жалюзи + сетка (2 в 1)',mult:1, key:'combo'}], optLabel:'', options:[], profileLabel:'Цвет профиля' }
   };
@@ -364,6 +366,90 @@
   priceAnchors.mansard.blind = preparePoints(priceAnchors.mansard.blind);
   priceAnchors.mansard.mesh = preparePoints(priceAnchors.mansard.mesh);
   priceAnchors.mansard.combo = preparePoints(priceAnchors.mansard.combo);
+
+  /* ---------- Прайс-книга: точные таблицы с шагом 5 мм (наценка 15%) ---------- */
+  const priceBook = { ready: false, cats: {} };
+  const PRICEBOOK_SOURCE = window.__PRICEBOOK || null;
+
+  async function loadPriceBook() {
+    if (!PRICEBOOK_SOURCE || !PRICEBOOK_SOURCE.b64) return false;
+    if (typeof DecompressionStream === 'undefined') return false;
+    try {
+      const bin = atob(PRICEBOOK_SOURCE.b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+      const buf = new Uint8Array(await new Response(stream).arrayBuffer());
+      let pos = 0;
+      const readVarint = () => {
+        let res = 0, shift = 0;
+        while (true) {
+          const b = buf[pos++];
+          res += (b & 0x7f) * 2 ** shift;
+          if (!(b & 0x80)) break;
+          shift += 7;
+        }
+        return res;
+      };
+      for (const key of ['setka', 'jaluzi', 'peregorodka', 'mansarda']) {
+        const m = PRICEBOOK_SOURCE.cats[key];
+        if (!m) throw new Error('нет метаданных ' + key);
+        const { nw, nh, variants } = m;
+        const grid = new Int32Array(nw * nh * variants);
+        for (let s = 0; s < variants; s++) {
+          let prev = new Int32Array(nh);
+          for (let wi = 0; wi < nw; wi++) {
+            const cur = new Int32Array(nh);
+            for (let hi = 0; hi < nh; hi++) {
+              const u = readVarint();
+              const d = (u % 2 === 0) ? (u / 2) : -((u + 1) / 2);
+              let pred;
+              if (wi > 0 && hi > 0) pred = cur[hi - 1] + prev[hi] - prev[hi - 1];
+              else if (hi > 0) pred = cur[hi - 1];
+              else if (wi > 0) pred = prev[hi];
+              else pred = 0;
+              const val = pred + d;
+              cur[hi] = val;
+              grid[(wi * nh + hi) * variants + s] = val;
+            }
+            prev = cur;
+          }
+        }
+        priceBook.cats[key] = { meta: m, grid };
+      }
+      if (pos !== buf.length) console.warn('Прайс-книга: лишние байты', buf.length - pos);
+      priceBook.ready = true;
+      return true;
+    } catch (e) {
+      console.error('Не удалось загрузить данные прайс-книги:', e);
+      return false;
+    }
+  }
+
+  function getPriceBookPrice(catKey, w, h, slot) {
+    if (!priceBook.ready) return null;
+    const c = priceBook.cats[catKey];
+    if (!c) return null;
+    const { w0, h0, step, nw, nh, variants } = c.meta;
+    const wMax = w0 + step * (nw - 1), hMax = h0 + step * (nh - 1);
+    if (!Number.isFinite(w) || !Number.isFinite(h) || w < w0 || w > wMax || h < h0 || h > hMax) return null;
+    const wi = Math.floor((w - w0) / step);
+    const hi = Math.floor((h - h0) / step);
+    const wA = w0 + wi * step, hA = h0 + hi * step;
+    const tx = (w - wA) / step, ty = (h - hA) / step;
+    const wi1 = tx === 0 ? wi : wi + 1;
+    const hi1 = ty === 0 ? hi : hi + 1;
+    const at = (W, H) => c.grid[(W * nh + H) * variants + slot];
+    const p00 = at(wi, hi);
+    if (tx === 0 && ty === 0) return p00 > 0 ? p00 : null;
+    const p10 = at(wi1, hi), p01 = at(wi, hi1), p11 = at(wi1, hi1);
+    if (p00 > 0 && p10 > 0 && p01 > 0 && p11 > 0) {
+      const v = (1 - tx) * (1 - ty) * p00 + tx * (1 - ty) * p10 + (1 - tx) * ty * p01 + tx * ty * p11;
+      return Math.round(v);
+    }
+    if (p00 > 0) return p00;
+    return null;
+  }
 
   const fabricColors = ['Белый','Песочный','Светло-серый','Тёмно-серый','Синий'];
   const fabricPalette = { 'Белый':'#f8f9fa', 'Песочный':'#e8d8b8', 'Светло-серый':'#d1d5d8', 'Тёмно-серый':'#6c757d', 'Синий':'#4a6c8c' };
@@ -699,13 +785,34 @@
 
   function getCalculatedPrice() {
     const area = (state.width / 1000) * (state.height / 1000);
-    let basePrice = 0;
     if (state.cat === 'mosquito') {
       const matName = categories.mosquito.materials[state.matIndex].name;
       const matExtra = priceAnchors.mosquito.materialSurcharge[matName] === undefined ? 0 : priceAnchors.mosquito.materialSurcharge[matName];
       const baseTotal = priceAnchors.mosquito.baseUpTo1 + state.colorExtra + matExtra;
       return area <= 1.0 ? baseTotal : baseTotal * area;
-    } else if (state.cat === 'mesh') {
+    }
+    if (priceBook.ready) {
+      let catKey = '', slot = 0;
+      if (state.cat === 'mesh') {
+        const matName = categories.mesh.materials[state.matIndex].name;
+        catKey = 'setka';
+        slot = (matName === 'Стандарт' ? 0 : 2) + (state.optIndex === 1 ? 1 : 0);
+      } else if (state.cat === 'curtain') {
+        const matName = categories.curtain.materials[state.matIndex].name;
+        catKey = 'jaluzi';
+        slot = matName === 'Блэкаут' ? 1 : 0;
+      } else if (state.cat === 'partition') {
+        catKey = 'peregorodka';
+        slot = state.optIndex === 1 ? 1 : 0;
+      } else if (state.cat === 'mansard') {
+        const variantKey = categories.mansard.materials[state.matIndex].key;
+        catKey = 'mansarda';
+        slot = variantKey === 'mesh' ? 1 : 0;
+      }
+      if (catKey) return getPriceBookPrice(catKey, state.width, state.height, slot);
+    }
+    let basePrice = 0;
+    if (state.cat === 'mesh') {
       const matName = categories.mesh.materials[state.matIndex].name;
       const isDouble = state.optIndex === 1;
       const points = isDouble ? priceAnchors.mesh.data[matName].double : priceAnchors.mesh.data[matName].single;
@@ -730,7 +837,11 @@
     const opt = cfg.options[state.optIndex] || {};
     let wMin = opt.wMin !== undefined ? opt.wMin : cfg.wMin, wMax = opt.wMax !== undefined ? opt.wMax : cfg.wMax;
     let hMin = opt.hMin !== undefined ? opt.hMin : cfg.hMin, hMax = opt.hMax !== undefined ? opt.hMax : cfg.hMax;
-    if (state.cat === 'curtain') { const mat = cfg.materials[state.matIndex] || {}; if (mat.wMax !== undefined) wMax = Math.min(wMax, mat.wMax); }
+    if (state.cat === 'curtain') {
+      const mat = cfg.materials[state.matIndex] || {};
+      if (mat.wMax !== undefined) wMax = Math.min(wMax, mat.wMax);
+      if (mat.hMax !== undefined) hMax = Math.min(hMax, mat.hMax);
+    }
     return {wMin,wMax,hMin,hMax};
   }
 
@@ -745,6 +856,9 @@
     const area = (state.width / 1000) * (state.height / 1000);
     if (state.cat === 'partition' && state.optIndex === 0 && area > 7) {
       return 'Одностворчатая перегородка: максимальная площадь — 7 м². Уменьшите ширину или высоту.';
+    }
+    if (priceBook.ready && getCalculatedPrice() === null) {
+      return 'Для выбранного размера цена не указана.';
     }
     return '';
   }
@@ -1073,6 +1187,7 @@
 
   setPreviewMode('scheme');
   applyCategory('mosquito');
+  loadPriceBook().then(ok => { if (ok) calculate(); });
 </script>
 </body>
 </html>
