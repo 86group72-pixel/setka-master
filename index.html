@@ -302,7 +302,7 @@
   };
 
   const priceAnchors = {
-    mosquito: { baseUnder2: 1500, materialSurcharge: { 'Стандарт': 0, 'Антимошка': 500, 'Антимошка Premium': 1000, 'Антипыль': 2000 } },
+    mosquito: { baseUpTo1: 1500, materialSurcharge: { 'Стандарт': 0, 'Антимошка': 500, 'Антимошка Premium': 1000, 'Антипыль': 2000 } },
     mesh: { data: {
       'Стандарт': { single: [[0.0625, 2677], [0.72, 8140], [1.5, 11205], [2.64, 15512], [2.8, 15376], [12, 37152], [21, 55107]], double: [[0.0625, 4134], [0.72, 12635], [1.5, 15700], [2.64, 21604], [2.8, 21892], [12, 46793], [21, 67114]] },
       'Евро': { single: [[0.0625, 2687], [0.72, 8300], [1.5, 11500], [2.64, 16012], [2.8, 15900], [12, 39402], [21, 59010]], double: [[0.0625, 4147], [0.72, 12800], [1.5, 16000], [2.64, 22104], [2.8, 22040], [12, 49290], [21, 70014]] },
@@ -680,8 +680,8 @@
     if (state.cat === 'mosquito') {
       const matName = categories.mosquito.materials[state.matIndex].name;
       const matExtra = priceAnchors.mosquito.materialSurcharge[matName] === undefined ? 0 : priceAnchors.mosquito.materialSurcharge[matName];
-      const under2Total = priceAnchors.mosquito.baseUnder2 + state.colorExtra + matExtra;
-      return area <= 2.0 ? under2Total : under2Total * (area / 2.0);
+      const baseTotal = priceAnchors.mosquito.baseUpTo1 + state.colorExtra + matExtra;
+      return area <= 1.0 ? baseTotal : baseTotal * area;
     } else if (state.cat === 'mesh') {
       const matName = categories.mesh.materials[state.matIndex].name;
       const isDouble = state.optIndex === 1;
