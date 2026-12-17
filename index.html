@@ -739,7 +739,7 @@
       const coverage = stateKey === 'closed' ? 1 : stateKey === 'half' ? .52 : .075;
       const coverH = ph * coverage;
       const coverY = py + ph - coverH;
-      layers += `<rect x="${px}" y="${coverY}" width="${pw}" height="${coverH}" fill="url(#${meshPattern})" opacity=".9"/><rect x="${px}" y="${coverY}" width="${pw}" height="${coverH}" fill="url(#${foldedMeshPattern})" opacity=".9"/><rect x="${px}" y="${coverY}" width="${pw}" height="4" fill="${profileColor}"/>`;
+      layers += `<rect x="${px}" y="${coverY}" width="${pw}" height="${coverH}" fill="url(#${meshPattern})" opacity=".9"/><rect x="${px}" y="${coverY}" width="${pw}" height="${coverH}" fill="url(#${horizontalMeshFoldPattern})" opacity=".9"/><rect x="${px}" y="${coverY}" width="${pw}" height="4" fill="${profileColor}"/>`;
     } else if (isCombo) {
       const top = stateKey === 'closed' ? .48 : stateKey === 'half' ? .24 : .06;
       const bottom = stateKey === 'closed' ? .52 : stateKey === 'half' ? .24 : .06;
