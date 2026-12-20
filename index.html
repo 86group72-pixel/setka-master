@@ -167,7 +167,7 @@
   @media (prefers-reduced-motion: reduce) { .preview-mode-btn,.photo-thumb { transition-duration: .01ms; } }
 
 </style>
-</head>
+<link rel="stylesheet" href="assets/show.css"><script src="assets/show.js"></script></head>
 <body>
 <div class="calc-container">
 
@@ -689,6 +689,8 @@
   });
 
   function renderSVG() {
+    try { if(window.showProduct && window.showProduct({...state},profilePalette.find(p=>p.name===state.profileColor)?.color,fabricPalette[state.fabricColor]))return; } catch(err){ console.error(err) }
+
     const uid = `plisse-${state.cat}-${state.state}-${state.width}-${state.height}`.replace(/[^a-z0-9-]/gi,'');
     const profileColor = (profilePalette.find(p => p.name === state.profileColor) || {}).color || '#f4f1e9';
     const sourceFabric = fabricPalette[state.fabricColor] || '#d5dfe0';
