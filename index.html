@@ -5,8 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Визуальный вариант калькулятора — Плиссе</title>
 
-<!-- MAX Bridge -->
-<script src="https://st.max.ru/js/max-web-app.js"></script>
+<!-- MAX Bridge: асинхронно, чтобы недоступность st.max.ru не блокировала калькулятор -->
+<script>
+  (function () {
+    var s = document.createElement('script');
+    s.src = 'https://st.max.ru/js/max-web-app.js';
+    s.async = true;
+    s.onload = function () { try { window.dispatchEvent(new Event('max-sdk-ready')); } catch (e) {} };
+    document.head.appendChild(s);
+  })();
+</script>
 <!-- Telegram Mini App Bridge -->
 <script src="telegram-web-app.js"></script>
 <!-- Прайс-книга (данные цен) -->
@@ -253,29 +261,43 @@
   /* ============================================================
      ИНИЦИАЛИЗАЦИЯ: подключение к MAX
      ============================================================ */
-  const rawApp = window.WebApp || null;
-  const app = (rawApp && (rawApp.initData || rawApp.platform || (rawApp.initDataUnsafe && rawApp.initDataUnsafe.user))) ? rawApp : null;
-  const platform = app ? 'max' : 'web';
+  let app = null;
+  let platform = 'web';
   const tgWebApp = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
   const tgUser = (tgWebApp && tgWebApp.initDataUnsafe && tgWebApp.initDataUnsafe.user) ? tgWebApp.initDataUnsafe.user : null;
   const isTelegramApp = !!(tgWebApp && (tgUser || tgWebApp.initData));
 
-  if (app) {
-    try { app.ready(); } catch (e) {}
-    try { if (app.expand) app.expand(); } catch (e) {}
-    try { if (app.disableVerticalSwipes) app.disableVerticalSwipes(); } catch (e) {}
-
-    // Тема: используется собственная тёмная тема приложения.
-
+  function setupMaxBridge() {
     try {
-      if (app.BackButton) {
-        app.BackButton.onClick(() => {
-          document.getElementById('orderPanel').classList.remove('visible');
-          app.BackButton.hide();
-        });
-      }
-    } catch (e) {}
+      const rawApp = window.WebApp || null;
+      const candidate = (rawApp && (rawApp.initData || rawApp.platform || (rawApp.initDataUnsafe && rawApp.initDataUnsafe.user))) ? rawApp : null;
+      if (!candidate) return false;
+      if (app === candidate) return true;
+      app = candidate;
+      platform = 'max';
+      try { app.ready(); } catch (e) {}
+      try { if (app.expand) app.expand(); } catch (e) {}
+      try { if (app.disableVerticalSwipes) app.disableVerticalSwipes(); } catch (e) {}
+      try {
+        if (app.BackButton) {
+          app.BackButton.onClick(() => {
+            document.getElementById('orderPanel').classList.remove('visible');
+            app.BackButton.hide();
+          });
+        }
+      } catch (e) {}
+      return true;
+    } catch (e) { return false; }
   }
+
+  setupMaxBridge();
+  window.addEventListener('max-sdk-ready', setupMaxBridge);
+  (function waitForMaxSdk() {
+    let tries = 0;
+    const timer = setInterval(() => {
+      if (setupMaxBridge() || ++tries >= 50) clearInterval(timer);
+    }, 300);
+  })();
 
   if (isTelegramApp) {
     try { tgWebApp.ready(); } catch (e) {}
