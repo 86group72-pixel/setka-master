@@ -476,12 +476,16 @@
 
   const fabricColors = ['Белый','Песочный','Светло-серый','Тёмно-серый','Синий'];
   const fabricPalette = { 'Белый':'#f8f9fa', 'Песочный':'#e8d8b8', 'Светло-серый':'#d1d5d8', 'Тёмно-серый':'#6c757d', 'Синий':'#4a6c8c' };
-  const profilePalette = [{name:'Белый',color:'#ffffff',extra:0}, {name:'Коричневый',color:'#5a3d2b',extra:100}, {name:'Антрацит',color:'#3b4147',extra:300}, {name:'Чёрный',color:'#1d1c1c',extra:0}];
+  const profilePalette = [{name:'Белый',color:'#ffffff',extra:0}, {name:'Коричневый',color:'#5a3d2b',extra:100}, {name:'Антрацит',color:'#3b4147',extra:300}, {name:'Чёрный',color:'#1d1c1c',extra:0}, {name:'Бежевый',color:'#d8c1a0',extra:0}, {name:'Светло-серый',color:'#cfd3d6',extra:0}];
 
   const state = { cat: 'mosquito', state: 'installed', width: 1000, height: 1500, matIndex: 0, optIndex: 0, matMult: 1, optExtra: 0, colorExtra: 0, fabricColor: 'Белый', profileColor: 'Белый', blindRatio: 50, direction: 'left' };
   const profileBlackCategories = ['mesh', 'partition', 'mansard'];
+  const curtainProfileColors = ['Белый', 'Антрацит', 'Бежевый', 'Светло-серый'];
   function getProfilePalette() {
-    return profileBlackCategories.includes(state.cat) ? profilePalette : profilePalette.filter(item => item.name !== 'Чёрный');
+    if (state.cat === 'curtain') return profilePalette.filter(item => curtainProfileColors.includes(item.name));
+    const excluded = ['Бежевый', 'Светло-серый'];
+    if (!profileBlackCategories.includes(state.cat)) excluded.push('Чёрный');
+    return profilePalette.filter(item => !excluded.includes(item.name));
   }
   const $ = id => document.getElementById(id);
 
@@ -928,7 +932,7 @@
   function renderColors() {
     const palette = getProfilePalette();
     if (!palette.some(item => item.name === state.profileColor)) {
-      const fallback = profilePalette.find(item => item.name === 'Белый');
+      const fallback = palette.find(item => item.name === 'Белый') || palette[0];
       state.profileColor = fallback.name;
       state.colorExtra = fallback.extra;
     }
