@@ -174,7 +174,7 @@
   <div class="tabs" id="categoryTabs" aria-label="Категория изделия">
     <button type="button" class="tab-btn active" data-cat="mosquito">Сетка</button>
     <button type="button" class="tab-btn" data-cat="mesh">Сетка Плиссе</button>
-    <button type="button" class="tab-btn" data-cat="curtain">Жалюзи гофры</button>
+    <button type="button" class="tab-btn" data-cat="curtain">Жалюзи гофре</button>
     <button type="button" class="tab-btn" data-cat="partition">Перегородка Плиссе</button>
     <button type="button" class="tab-btn" data-cat="mansard">Мансарда</button>
   </div>
@@ -342,9 +342,9 @@
   const categories = {
     mosquito: { title:'Сетка', wMin:100,wMax:2500,hMin:100,hMax:2800, matLabel:'Тип полотна', materials:[{name:'Стандарт',mult:1,extra:0},{name:'Антимошка',mult:1,extra:500},{name:'Антимошка Premium',mult:1,extra:1000},{name:'Антипыль',mult:1,extra:2000}], optLabel:'', options:[{name:'Рамочная',extra:0,wMin:100,wMax:2500,hMin:100,hMax:2800}], profileLabel:'Цвет профиля' },
     mesh: { title:'Сетка Плиссе', wMin:250,wMax:6000,hMin:250,hMax:3500, matLabel:'Тип полотна', materials:[{name:'Стандарт',mult:1},{name:'Евро',mult:1},{name:'Антипыль',mult:1}], optLabel:'Количество створок', options:[{name:'Одностворчатая',extra:0,wMin:250,wMax:2700,hMin:250,hMax:3500,rangeText:'Ширина: 250–2700 мм'},{name:'Двухстворчатая',extra:0,wMin:250,wMax:6000,hMin:250,hMax:3500,rangeText:'Ширина: 250–6000 мм'}], profileLabel:'Цвет профиля' },
-    curtain: { title:'Жалюзи гофры', wMin:200,wMax:1800,hMin:200,hMax:2500, matLabel:'Тип полотна', materials:[{name:'Полупрозрачный 50%',mult:1,wMax:1800,hMax:1800},{name:'Блэкаут',mult:1,wMax:1200,hMax:2500}], optLabel:'', options:[], profileLabel:'Цвет профиля' },
+    curtain: { title:'Жалюзи гофре', wMin:200,wMax:1800,hMin:200,hMax:2500, matLabel:'Тип полотна', materials:[{name:'Полупрозрачный 50%',mult:1,wMax:1800,hMax:1800},{name:'Блэкаут',mult:1,wMax:1200,hMax:2500}], optLabel:'', options:[], profileLabel:'Цвет профиля' },
     partition: { title:'Перегородка Плиссе', wMin:250,wMax:2700,hMin:250,hMax:3000, matLabel:'Цвет ткани', materials:[{name:'Белый',mult:1},{name:'Песочный',mult:1},{name:'Светло-серый',mult:1},{name:'Тёмно-серый',mult:1},{name:'Синий',mult:1}], optLabel:'Количество створок', options:[{name:'Одностворчатая',extra:0,wMin:250,wMax:2700,hMin:250,hMax:3000,rangeText:'Ширина: 250–2700 мм'},{name:'Двухстворчатая',extra:0,wMin:200,wMax:6000,hMin:200,hMax:3000,rangeText:'Ширина: 200–6000 мм'}], profileLabel:'Цвет профиля' },
-    mansard: { title:'Мансарда', wMin:100,wMax:1200,hMin:100,hMax:2600, matLabel:'Вариант мансардной системы', materials:[{name:'Жалюзи гофры',mult:1, key:'blind'},{name:'Москитная сетка',mult:1, key:'mesh'},{name:'Жалюзи + сетка (2 в 1)',mult:1, key:'combo'}], optLabel:'', options:[], profileLabel:'Цвет профиля' }
+    mansard: { title:'Мансарда', wMin:100,wMax:1200,hMin:100,hMax:2600, matLabel:'Вариант мансардной системы', materials:[{name:'Жалюзи гофре',mult:1, key:'blind'},{name:'Москитная сетка',mult:1, key:'mesh'},{name:'Жалюзи + сетка (2 в 1)',mult:1, key:'combo'}], optLabel:'', options:[], profileLabel:'Цвет профиля' }
   };
 
   const priceAnchors = {
@@ -503,10 +503,10 @@
       {type:'video', src:'assets/pleated-mesh-veranda.mp4', poster:'assets/pleated-mesh-veranda-poster.jpg', alt:'Видео сетки Плиссе на веранде', title:'Сетка Плиссе на веранде', description:'Видео показывает сетку Плиссе на проёмах веранды.', short:'Веранда'}
     ],
     curtain: [
-      {src:'assets/curtain-installation.jpg', alt:'Жалюзи гофры на окнах', title:'Жалюзи гофры на окнах', description:'Фактура ткани и способ установки в реальном интерьере.', short:'В интерьере'},
-      {src:'assets/curtain-installation-2.jpg', alt:'Жалюзи гофры на нескольких оконных створках', title:'Несколько створок', description:'На фотографии видно, как ткань закрывает отдельные проёмы.', short:'Створки'},
+      {src:'assets/curtain-installation.jpg', alt:'Жалюзи гофре на окнах', title:'Жалюзи гофре на окнах', description:'Фактура ткани и способ установки в реальном интерьере.', short:'В интерьере'},
+      {src:'assets/curtain-installation-2.jpg', alt:'Жалюзи гофре на нескольких оконных створках', title:'Несколько створок', description:'На фотографии видно, как ткань закрывает отдельные проёмы.', short:'Створки'},
       {src:'assets/curtain-fabric.jpg', alt:'Складка ткани плиссе крупным планом', title:'Складка ткани крупным планом', description:'Реальная фактура полотна и форма сот.', short:'Фактура'},
-      {type:'video', src:'assets/pleated-blind-adjustment.mp4', poster:'assets/pleated-blind-adjustment-poster.jpg', alt:'Видео регулировки жалюзи гофры на окне', title:'Регулировка жалюзи гофры', description:'Видео показывает складки ткани и управление полотном на оконной створке.', short:'Видео работы'}
+      {type:'video', src:'assets/pleated-blind-adjustment.mp4', poster:'assets/pleated-blind-adjustment-poster.jpg', alt:'Видео регулировки жалюзи гофре на окне', title:'Регулировка жалюзи гофре', description:'Видео показывает складки ткани и управление полотном на оконной створке.', short:'Видео работы'}
     ],
     partition: [
       {src:'assets/partition-opening-empty.jpg', alt:'Пустой проём без перегородки Плиссе', title:'Проём без перегородки', description:'Свободный проход до установки перегородки.', short:'Без изделия'},
@@ -517,8 +517,8 @@
     ],
     mansard: [
       {src:'assets/mansard-installation.jpg', alt:'Плиссированная система на мансардном окне', title:'Система на мансардном окне', description:'Вид установленного изделия на наклонной поверхности.', short:'На окне'},
-      {src:'assets/mansard-two-in-one.jpg', alt:'Жалюзи гофры и сетка на мансардном окне', title:'Мансардная система 2 в 1', description:'На фото затемняющие жалюзи гофры и москитная сетка на мансардном окне.', short:'2 в 1'},
-      {type:'video', src:'assets/mansard-demo.mp4', poster:'assets/mansard-demo-poster.jpg', alt:'Видео работы жалюзи гофры и сетки на мансардном окне', title:'Работа системы на мансардном окне', description:'Видео показывает мансардные жалюзи гофры и сетку в работе.', short:'Видео'}
+      {src:'assets/mansard-two-in-one.jpg', alt:'Жалюзи гофре и сетка на мансардном окне', title:'Мансардная система 2 в 1', description:'На фото затемняющие жалюзи гофре и москитная сетка на мансардном окне.', short:'2 в 1'},
+      {type:'video', src:'assets/mansard-demo.mp4', poster:'assets/mansard-demo-poster.jpg', alt:'Видео работы жалюзи гофре и сетки на мансардном окне', title:'Работа системы на мансардном окне', description:'Видео показывает мансардные жалюзи гофре и сетку в работе.', short:'Видео'}
     ]
   };
   let activePhotoIndex = 0;
@@ -795,7 +795,7 @@
     const endShade = '</g>';
     const dimY = y + productH + 39;
     const arrow = '#46595c';
-    const primaryKind = isCombo ? 'Жалюзи гофры' : (isCurtain || isBlind ? 'Жалюзи' : (isPartition ? 'Ткань Blackout' : 'Москитная сетка'));
+    const primaryKind = isCombo ? 'Жалюзи гофре' : (isCurtain || isBlind ? 'Жалюзи' : (isPartition ? 'Ткань Blackout' : 'Москитная сетка'));
     const primaryDesc = isPartition ? 'не пропускает свет' : (isCurtain || isBlind || isCombo ? 'мягко рассеивают свет' : 'пропускает воздух');
     const primaryDesc2 = isPartition ? 'и воздух' : '';
     const secondary = isCombo;
