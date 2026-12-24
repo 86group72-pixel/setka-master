@@ -75,7 +75,6 @@
   .direction-btn.active { background: var(--selected-bg); border-color: var(--accent-color); }
   .center-opening-note { display: none; color: var(--text-muted); font-size: 13px; margin: 0 0 10px; }
   .center-opening-note.visible { display: block; }
-  .threshold-note { color: var(--text-muted); font-size: 12px; line-height: 1.4; }
 
   .swatches { display: flex; gap: 12px; flex-wrap: wrap; padding: 4px 2px; }
   .swatch { width: 38px; height: 38px; border-radius: 50%; cursor: pointer; border: 2px solid #9aabad; transition: transform .12s; }
@@ -222,7 +221,6 @@
       <div class="segmented">
         <button type="button" class="direction-btn" id="thresholdBtn" aria-pressed="false">Низкий порог</button>
       </div>
-      <div class="threshold-note">Серебристый металл, не окрашивается</div>
     </div>
     <div class="direction-field" id="directionField">
       <label>Направление открывания</label>
@@ -1014,7 +1012,7 @@
     if(state.cat==='partition' || state.cat==='mesh') {
       lines.push(`Створки: ${cfg.options[state.optIndex].name}`);
       lines.push(state.optIndex === 0 ? `Открывание: ${state.direction === 'left' ? 'влево' : 'вправо'}` : 'Открывание: от центра к краям');
-      if (state.cat === 'partition' && state.lowThreshold) lines.push('Порог: низкий (серебристый металл)');
+      if (state.cat === 'partition' && state.lowThreshold) lines.push('Порог: низкий');
     }
     if(state.cat==='mansard') { lines.push(`Вариант: ${cfg.materials[state.matIndex].name}`); if (state.matIndex !== 1) lines.push(`Цвет ткани: ${state.fabricColor}`); }
     lines.push(`Профиль: ${state.profileColor}`);
