@@ -75,6 +75,7 @@
   .direction-btn.active { background: var(--selected-bg); border-color: var(--accent-color); }
   .center-opening-note { display: none; color: var(--text-muted); font-size: 13px; margin: 0 0 10px; }
   .center-opening-note.visible { display: block; }
+  .threshold-note { color: var(--text-muted); font-size: 12px; line-height: 1.4; }
 
   .swatches { display: flex; gap: 12px; flex-wrap: wrap; padding: 4px 2px; }
   .swatch { width: 38px; height: 38px; border-radius: 50%; cursor: pointer; border: 2px solid #9aabad; transition: transform .12s; }
@@ -224,6 +225,13 @@
       </div>
     </div>
     <div class="center-opening-note" id="centerOpeningNote">Открывание всегда от центра к краям</div>
+    <div class="direction-field" id="thresholdField">
+      <label>Порог</label>
+      <div class="segmented">
+        <button type="button" class="direction-btn" id="thresholdBtn" aria-pressed="false">Низкий порог</button>
+      </div>
+      <div class="threshold-note">Серебристый металл, не окрашивается</div>
+    </div>
   </div>
 
   <div class="field" id="fabricColorField" style="display: none;">
@@ -478,7 +486,7 @@
   const fabricPalette = { 'Белый':'#f8f9fa', 'Песочный':'#e8d8b8', 'Светло-серый':'#d1d5d8', 'Тёмно-серый':'#6c757d', 'Синий':'#4a6c8c' };
   const profilePalette = [{name:'Белый',color:'#ffffff',extra:0}, {name:'Коричневый',color:'#5a3d2b',extra:100}, {name:'Антрацит',color:'#3b4147',extra:300}, {name:'Чёрный',color:'#1d1c1c',extra:0}, {name:'Бежевый',color:'#d8c1a0',extra:0}, {name:'Светло-серый',color:'#cfd3d6',extra:0}];
 
-  const state = { cat: 'mosquito', state: 'installed', width: 1000, height: 1500, matIndex: 0, optIndex: 0, matMult: 1, optExtra: 0, colorExtra: 0, fabricColor: 'Белый', profileColor: 'Белый', blindRatio: 50, direction: 'left' };
+  const state = { cat: 'mosquito', state: 'installed', width: 1000, height: 1500, matIndex: 0, optIndex: 0, matMult: 1, optExtra: 0, colorExtra: 0, fabricColor: 'Белый', profileColor: 'Белый', blindRatio: 50, direction: 'left', lowThreshold: false };
   const profileBlackCategories = ['mesh', 'partition', 'mansard'];
   const curtainProfileColors = ['Белый', 'Антрацит', 'Бежевый', 'Светло-серый'];
   function getProfilePalette() {
@@ -966,6 +974,13 @@
     const canChooseDirection = (state.cat === 'mesh' || state.cat === 'partition') && state.optIndex === 0;
     $('directionField').classList.toggle('visible', canChooseDirection);
     $('centerOpeningNote').classList.toggle('visible', (state.cat === 'mesh' || state.cat === 'partition') && state.optIndex === 1);
+    $('thresholdField').classList.toggle('visible', state.cat === 'partition');
+    const thresholdBtn = $('thresholdBtn');
+    if (thresholdBtn) {
+      const active = !!state.lowThreshold;
+      thresholdBtn.classList.toggle('active', active);
+      thresholdBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    }
     document.querySelectorAll('.select-card').forEach(card => {
       card.addEventListener('click', () => {
         const idx = Number(card.dataset.idx);
@@ -974,7 +989,7 @@
         updateDimensions(); renderCards(); renderColors(); calculate();
       });
     });
-    document.querySelectorAll('.direction-btn').forEach(btn => {
+    document.querySelectorAll('#directionGroup .direction-btn').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.direction === state.direction);
       btn.setAttribute('aria-pressed', btn.dataset.direction === state.direction ? 'true' : 'false');
     });
@@ -998,6 +1013,7 @@
     if(state.cat==='partition' || state.cat==='mesh') {
       lines.push(`Створки: ${cfg.options[state.optIndex].name}`);
       lines.push(state.optIndex === 0 ? `Открывание: ${state.direction === 'left' ? 'влево' : 'вправо'}` : 'Открывание: от центра к краям');
+      if (state.cat === 'partition' && state.lowThreshold) lines.push('Порог: низкий (серебристый металл)');
     }
     if(state.cat==='mansard') { lines.push(`Вариант: ${cfg.materials[state.matIndex].name}`); if (state.matIndex !== 1) lines.push(`Цвет ткани: ${state.fabricColor}`); }
     lines.push(`Профиль: ${state.profileColor}`);
@@ -1031,7 +1047,7 @@
     const cfg = categories[catKey];
     $('selectedCatName').textContent = cfg.title;
     state.state = catKey === 'mosquito' ? 'installed' : 'closed';
-    state.matIndex = 0; state.optIndex = 0; state.direction = 'left';
+    state.matIndex = 0; state.optIndex = 0; state.direction = 'left'; state.lowThreshold = false;
     state.matMult = (cfg.materials[0] && cfg.materials[0].mult !== undefined) ? cfg.materials[0].mult : 1;
     state.optExtra = (cfg.options[0] && cfg.options[0].extra !== undefined) ? cfg.options[0].extra : 0;
     renderStateButtons();
@@ -1056,6 +1072,12 @@
   $('directionGroup').addEventListener('click', e => {
     const btn = e.target.closest('.direction-btn'); if (!btn) return;
     state.direction = btn.dataset.direction;
+    renderCards(); calculate();
+  });
+
+  $('thresholdBtn').addEventListener('click', () => {
+    if (state.cat !== 'partition') return;
+    state.lowThreshold = !state.lowThreshold;
     renderCards(); calculate();
   });
 
@@ -1193,6 +1215,7 @@
       material: (cfg.materials[state.matIndex] || {}).name || '—',
       design: (cfg.options[state.optIndex] || {}).name || '—',
       opening_direction: (state.cat === 'mesh' || state.cat === 'partition') ? (state.optIndex === 1 ? 'от центра к краям' : (state.direction === 'left' ? 'влево' : 'вправо')) : '',
+      low_threshold: state.cat === 'partition' ? (state.lowThreshold ? 'низкий порог' : 'нет') : '',
       price: $('totalPrice').textContent,
       client_name: contact.name,
       client_phone: contact.phone,
