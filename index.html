@@ -206,8 +206,8 @@
     </div>
     <div class="field">
       <label>Высота, мм <span class="hint" id="heightHint"></span></label>
-      <input type="number" id="heightInput" value="1400">
-      <input type="range" id="heightRange" value="1400">
+      <input type="number" id="heightInput" value="1200">
+      <input type="range" id="heightRange" value="1200">
     </div>
   </div>
   <div id="validationError" class="validation-error" role="alert" aria-live="polite"></div>
@@ -525,8 +525,8 @@
   const fabricPalette = { 'Белый':'#f8f9fa', 'Песочный':'#e8d8b8', 'Светло-серый':'#d1d5d8', 'Тёмно-серый':'#6c757d', 'Синий':'#4a6c8c' };
   const profilePalette = [{name:'Белый',color:'#ffffff',extra:0}, {name:'Коричневый',color:'#5a3d2b',extra:100}, {name:'Антрацит',color:'#3b4147',extra:300}, {name:'Чёрный',color:'#1d1c1c',extra:0}, {name:'Бежевый',color:'#d8c1a0',extra:0}, {name:'Светло-серый',color:'#cfd3d6',extra:0}];
 
-  const state = { cat: 'mosquito', state: 'installed', width: 600, height: 1400, matIndex: 0, optIndex: 0, matMult: 1, optExtra: 0, colorExtra: 0, fabricColor: 'Белый', profileColor: 'Белый', blindRatio: 50, direction: 'left', lowThreshold: false };
-  const categoryDefaultSizes = { mosquito: [600, 1400], mesh: [600, 1400], curtain: [600, 1400], partition: [1000, 1500], mansard: [900, 1500] };
+  const state = { cat: 'mosquito', state: 'installed', width: 600, height: 1200, matIndex: 0, optIndex: 0, matMult: 1, optExtra: 0, colorExtra: 0, fabricColor: 'Белый', profileColor: 'Белый', blindRatio: 50, direction: 'left', lowThreshold: false };
+  const categoryDefaultSizes = { mosquito: [600, 1200], mesh: [600, 1200], curtain: [600, 1200], partition: [1000, 1500], mansard: [900, 1500] };
   const profileBlackCategories = ['mesh', 'partition', 'mansard'];
   const curtainProfileColors = ['Белый', 'Антрацит', 'Бежевый', 'Светло-серый'];
   function getProfilePalette() {
@@ -945,7 +945,7 @@
       return Math.max(min, Math.min(max, x));
     };
     state.width = clamp(state.width, wMin, wMax, 600);
-    state.height = clamp(state.height, hMin, hMax, 1400);
+    state.height = clamp(state.height, hMin, hMax, 1200);
     $('widthRange').value = state.width; $('widthInput').value = state.width;
     $('heightRange').value = state.height; $('heightInput').value = state.height;
   }
